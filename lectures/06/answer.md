@@ -4,17 +4,17 @@
 
 <!-- [tool call] の行は、表示された行をそのまま貼り付けてください。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 1 のツールの名前：
-- STEP 2 の [tool call]：
-- STEP 3 の [tool call]：
-- STEP 4 の [tool call]：
+- STEP 1 のツールの名前：glossary_search_glossary
+- STEP 2 の [tool call]：glossary_search_glossary({'query': '3レベル'})
+- STEP 3 の [tool call]：fetch_fetch({'url': 'https://modelcontextprotocol.io/'})
+- STEP 4 の [tool call]：aws_aws___search_documentation({'search_phrase': 'Amazon S3 Versioning overview'})
 - 気づき・疑問：
 
 ## 宿題
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
-- やったこと：
-- 結果：
-- 気づき・疑問：
+- 取り組んだレベル：基礎
+- やったこと：get_lecture_summary を MCP サーバーに公開し、ツール一覧と第2回に関する質問で確認した。
+- 結果：glossary_get_lecture_summary({'lecture': 2}) が呼ばれ、第2回の要点が返った。テストは 24 件すべて成功した。
+- 気づき・疑問：同じ関数を直接呼ぶツールと MCP 経由のツールの両方を登録した場合、どちらが優先されるのか疑問に思った。今回のエージェントには MCP 経由のツールが渡されており、両方を渡す場合はエージェントの設定やモデルの判断によって選択が変わると分かった。
