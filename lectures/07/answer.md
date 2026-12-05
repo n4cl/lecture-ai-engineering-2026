@@ -85,4 +85,6 @@
 
 ## 片付け
 
-- 片付けの状況：未実施（提出後に実施予定）。
+- 片付けの状況：済。画面配信用S3、CloudFront、Lambda、API Gateway、Cognito、CloudWatch Logsの削除を確認した。
+- アプリの削除結果：削除計画を保存して適用し、`Apply complete! Resources: 0 added, 0 changed, 36 destroyed.` と表示された。Terraformの管理対象が空であることを確認した。
+- 状態保存用S3バケットの削除結果：`simplechat-tfstate-<ACCOUNT_ID>-us-east-1` の状態ファイルの履歴と削除マーカーを計18件削除し、バケットが存在しないことを確認した。教材の削除スクリプトでAWS CLIの引数解析エラーが出たため、対象を確認してAWS CLIで直接削除した。
