@@ -23,6 +23,13 @@ bedrock_region = None
 # モデルID
 MODEL_ID = os.environ.get("MODEL_ID", "us.amazon.nova-lite-v1:0")
 
+# 米国の Standard 推論の公開単価（入力・出力、USD / 100 万トークン）。
+# https://aws.amazon.com/bedrock/pricing/
+TOKEN_RATES_USD_PER_MILLION = {
+    "us.amazon.nova-lite-v1:0": (0.06, 0.24),
+    "us.amazon.nova-micro-v1:0": (0.035, 0.14),
+}
+
 # ------------------------------------------------------------
 # 共有の Bedrock への切り替え
 # 第 7 回の授業のための一時的な仕組み。最終課題などでは利用不可。
@@ -108,6 +115,30 @@ def make_response(status_code, body):
         "headers": RESPONSE_HEADERS,
         "body": json.dumps(body)
     }
+
+
+def response_usage(response_body):
+    usage = response_body.get("usage")
+    if not isinstance(usage, dict):
+        return None, None
+
+    input_tokens = usage.get("inputTokens")
+    output_tokens = usage.get("outputTokens")
+    if any(type(count) is not int or count < 0 for count in (input_tokens, output_tokens)):
+        return None, None
+
+    token_counts = {
+        "inputTokens": input_tokens,
+        "outputTokens": output_tokens,
+        "totalTokens": input_tokens + output_tokens,
+    }
+    rates = TOKEN_RATES_USD_PER_MILLION.get(MODEL_ID)
+    if rates is None:
+        return token_counts, None
+
+    input_rate, output_rate = rates
+    estimated_cost = (input_tokens * input_rate + output_tokens * output_rate) / 1_000_000
+    return token_counts, estimated_cost
 
 
 # リクエストボディを確かめ、メッセージと会話履歴を取り出す
@@ -227,10 +258,14 @@ def lambda_handler(event, context):
         })
 
         # 成功レスポンスの返却
+        usage, estimated_cost = response_usage(response_body)
         return make_response(200, {
             "success": True,
             "response": assistant_response,
-            "conversationHistory": messages
+            "conversationHistory": messages,
+            "modelId": MODEL_ID,
+            "usage": usage,
+            "estimatedCostUsd": estimated_cost,
         })
 
     except BadRequest as error:

@@ -42,6 +42,30 @@ Amplify.configure({
   },
 });
 
+const tokenCount = new Intl.NumberFormat('ja-JP');
+const costUsd = new Intl.NumberFormat('ja-JP', { maximumFractionDigits: 9 });
+
+function MessageUsage({ modelId, usage, estimatedCostUsd }) {
+  return (
+    <dl className="message-usage">
+      <div>
+        <dt>モデル</dt>
+        <dd><code>{modelId}</code></dd>
+      </div>
+      <div>
+        <dt>トークン</dt>
+        <dd>{usage ? (
+          `入力 ${tokenCount.format(usage.inputTokens)} / 出力 ${tokenCount.format(usage.outputTokens)} / 合計 ${tokenCount.format(usage.totalTokens)}`
+        ) : '取得できませんでした'}</dd>
+      </div>
+      <div>
+        <dt>Bedrock推論費用（概算）</dt>
+        <dd>{Number.isFinite(estimatedCostUsd) ? `${costUsd.format(estimatedCostUsd)} USD` : '算出できませんでした'}</dd>
+      </div>
+    </dl>
+  );
+}
+
 // ChatInterfaceコンポーネントの定義
 function ChatInterface({ signOut, user }) {
   const [messages, setMessages] = useState([]);
@@ -80,7 +104,7 @@ function ChatInterface({ signOut, user }) {
 
       const response = await axios.post(config.apiEndpoint, {
         message: userMessage,
-        conversationHistory: messages
+        conversationHistory: messages.map(({ role, content }) => ({ role, content }))
       }, {
         headers: {
           'Authorization': idToken,
@@ -89,7 +113,8 @@ function ChatInterface({ signOut, user }) {
       });
 
       if (response.data.success) {
-        setMessages(prev => [...prev, { role: 'assistant', content: response.data.response }]);
+        const { response: content, modelId, usage, estimatedCostUsd } = response.data;
+        setMessages(prev => [...prev, { role: 'assistant', content, modelId, usage, estimatedCostUsd }]);
       } else {
         setError('応答の取得に失敗しました');
       }
@@ -135,6 +160,9 @@ function ChatInterface({ signOut, user }) {
                     <p key={i}>{line}</p>
                   ))}
                 </div>
+                {msg.role === 'assistant' && msg.modelId && (
+                  <MessageUsage modelId={msg.modelId} usage={msg.usage} estimatedCostUsd={msg.estimatedCostUsd} />
+                )}
               </div>
             ))
           )}
