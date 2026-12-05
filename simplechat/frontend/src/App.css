@@ -127,6 +127,26 @@
   .message-content p:last-child {
     margin-bottom: 0;
   }
+
+  .message-usage {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 8px 0 0;
+    padding: 0 4px;
+    color: #555;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .message-usage dt {
+    font-weight: 600;
+  }
+
+  .message-usage dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
   
   /* タイピングインジケーター */
   .typing-indicator {
