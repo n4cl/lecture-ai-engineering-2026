@@ -82,3 +82,7 @@
 - plan の差分（最後の行と、変わるリソース）：`Plan: 2 to add, 2 to change, 2 to destroy.` Lambdaの関数コードとS3上の `index.html` を更新し、JS・CSSをそれぞれ新しいファイルに入れ替えた。適用結果は `Apply complete! Resources: 2 added, 2 changed, 2 destroyed.`。
 - 変更の前後の結果（同じ質問での違い）：変更前は `Hello` への回答文が表示され、トークン数はCloudWatchで確認した。変更後も公開版で同じ質問への応答を 2026-12-06 01:05:19 JST に確認した。モデルは `us.amazon.nova-lite-v1:0`、入力1・出力52・合計53トークン、推論費用の概算は 0.00001254 USD、Lambda実行時間は 576.99 ms。公開版の回答欄で、モデルID、入力1・出力52・合計53トークン、推論費用の概算0.00001254 USDが表示され、CloudWatchで確認した値と一致した。
 - 戻し方：LambdaとReactの変更を戻し、画面を再ビルドしてから、`terraform plan` で差分を確認して適用する。
+
+## 片付け
+
+- 片付けの状況：未実施（提出後に実施予定）。
